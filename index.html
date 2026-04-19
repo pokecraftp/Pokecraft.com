@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokecraft.pk | Anime & Pokemon Store</title>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --primary: #ffde00; 
+            --accent: #9d50bb; 
+            --text-dark: #1a1a1a;
+            --text-light: #ffffff;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg); color: var(--text-light); overflow-x: hidden; }
+
+        /* --- DECOR --- */
+        .decor { position: fixed; width: 100px; opacity: 0.4; z-index: -1; pointer-events: none; filter: drop-shadow(0 0 10px var(--primary)); }
+        .pikachu { top: 120px; left: -20px; transform: rotate(15deg); }
+        .goku { bottom: 80px; right: -10px; width: 130px; }
+
+        /* --- UI ELEMENTS --- */
+        .review-trigger { position: fixed; top: 120px; left: 20px; z-index: 1001; background: var(--primary); color: #000; padding: 12px 20px; border-radius: 8px; font-weight: 900; cursor: pointer; border: 2px solid #000; box-shadow: 0 5px 15px rgba(255,222,0,0.4); }
+        .whatsapp-float { position: fixed; bottom: 30px; right: 30px; z-index: 1001; background: #25d366; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 20px rgba(0,0,0,0.5); cursor: pointer; }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background: rgba(0,0,0,0.95); border-bottom: 3px solid var(--accent); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 28px; font-weight: 900; color: var(--primary); cursor: pointer; text-shadow: 0 0 8px rgba(255,222,0,0.6); }
+        .nav-links span { margin-left: 20px; cursor: pointer; font-size: 13px; font-weight: bold; text-transform: uppercase; transition: 0.3s; }
+        .nav-links span:hover { color: var(--primary); }
+
+        .cart-trigger { position: relative; cursor: pointer; background: #222; padding: 10px 20px; border-radius: 30px; border: 1.5px solid var(--accent); }
+        .cart-badge { position: absolute; top: -5px; right: -5px; background: var(--primary); color: #000; font-size: 11px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* --- PAGES --- */
+        .page { display: none; min-height: 100vh; animation: fadeIn 0.4s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .hero { height: 450px; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1613771404721-1f92d799e49f?w=1000'); background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 5px solid var(--primary); }
+        .hero h1 { font-size: 4rem; color: var(--primary); text-shadow: 4px 4px 0px #000; margin: 0; }
+
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; padding: 50px 5%; }
+        .cat-card { background: #fff; height: 400px; border-radius: 15px; overflow: hidden; border: 3px solid #333; cursor: pointer; position: relative; }
+        .cat-card img { width: 100%; height: 100%; object-fit: cover; }
+        .cat-info { position: absolute; bottom: 0; width: 100%; background: #fff; color: #000; padding: 20px; text-align: center; box-sizing: border-box; }
+        .shop-btn { background: #000; color: #fff; border: none; padding: 10px 25px; font-weight: bold; border-radius: 5px; margin-top: 10px; cursor: pointer; }
+
+        /* --- PRODUCTS --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; padding: 40px 5%; background: #fff; color: #000; }
+        
+        .p-card { 
+            border: 1px solid #ddd; 
+            padding: 20px; 
+            border-radius: 12px; 
+            position: relative; 
+            text-align: center; 
+            min-height: 500px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .p-tag { position: absolute; top: 10px; left: 10px; background: #000; color: #fff; padding: 4px 10px; font-size: 10px; font-weight: bold; border-radius: 50px; z-index: 2; }
+        .p-tag.out { background: #ff4757; }
+        
+        .p-img-box { width: 100%; height: 220px; background: #f9f9f9; border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .p-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .p-price { font-size: 22px; font-weight: 900; margin: 10px 0; color: #000; }
+        
+        .btn-stack { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+        .btn-atc { background: #fff; border: 2px solid #000; padding: 12px; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.2s; }
+        .btn-atc:hover { background: #eee; }
+        .btn-buy { background: var(--primary); border: 2px solid var(--primary); padding: 12px; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.2s; }
+        .btn-buy:hover { opacity: 0.9; }
+
+        /* --- CHECKOUT --- */
+        .checkout-layout { max-width: 1000px; margin: 30px auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; padding: 20px; color: #000; }
+        @media (max-width: 800px) { .checkout-layout { grid-template-columns: 1fr; } }
+        .checkout-card { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .input-box { width: 100%; padding: 14px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+
+        /* --- SUCCESS MODAL --- */
+        #success-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; color: #000; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+        footer { background: #000; padding: 40px; text-align: center; border-top: 4px solid var(--accent); color: #555; }
+    </style>
+</head>
+<body>
+
+    <form id="formspree-form" action="https://formspree.io/f/xvzdrgwr" method="POST" style="display:none;">
+        <input type="text" name="Customer Name" id="form-name">
+        <input type="text" name="Phone" id="form-phone">
+        <input type="text" name="Address" id="form-address">
+        <textarea name="Order Items" id="form-items"></textarea>
+        <input type="text" name="Total Bill" id="form-total">
+    </form>
+
+    <img src="https://cdn-icons-png.flaticon.com/512/188/188987.png" class="decor pikachu">
+    <img src="https://cdn-icons-png.flaticon.com/512/287/287221.png" class="decor goku">
+
+    <div class="review-trigger" onclick="showReviews()">USER REVIEWS ★</div>
+    
+    <div class="whatsapp-float" onclick="window.open('https://wa.me/923272427186')"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="35"></div>
+
+    <header>
+        <div class="logo" onclick="navTo('home')">POKECRAFT.PK</div>
+        <div class="nav-links">
+            <span onclick="navTo('boosters')">Anime Boosters</span>
+            <span onclick="navTo('figures')">Action Figures</span>
+            <span onclick="navTo('cosplay')">Anime Frames</span>
+            <div class="cart-trigger" onclick="navTo('checkout')">🛒 <div class="cart-badge" id="cart-count">0</div></div>
+        </div>
+    </header>
+
+    <div id="page-home" class="page active">
+        <div class="hero"><h1>POKECRAFT PK</h1><p>Pakistan's Anime Heaven</p></div>
+        <div class="cat-grid">
+            <div class="cat-card" onclick="navTo('boosters')">
+                <img src="https://www.dexerto.com/cdn-image/wp-content/uploads/2023/10/06/pokemon-best-booster-packs-to-buy.jpg?width=1200&quality=60&format=auto">
+                <div class="cat-info"><h2>Anime Boosters</h2><button class="shop-btn">SHOP NOW</button></div>
+            </div>
+            <div class="cat-card" onclick="navTo('figures')">
+                <img src="https://www.shutterstock.com/image-photo/selangormalaysia2102022-assorted-figures-anime-action-260nw-2209091783.jpg">
+                <div class="cat-info"><h2>Action Figures</h2><button class="shop-btn">SHOP NOW</button></div>
+            </div>
+            <div class="cat-card" onclick="navTo('cosplay')">
+                <img src="https://i.etsystatic.com/57668491/r/il/1d6a40/6857337095/il_300x300.6857337095_dyzf.jpg">
+                <div class="cat-info"><h2>Anime Frames</h2><button class="shop-btn">SHOP NOW</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-boosters" class="page"><h2 style="text-align:center; padding:30px; color:#000; background:#fff; margin:0;">BOOSTER PACKS</h2><div class="product-grid" id="grid-boosters"></div></div>
+    <div id="page-figures" class="page"><h2 style="text-align:center; padding:30px; color:#000; background:#fff; margin:0;">ACTION FIGURES</h2><div class="product-grid" id="grid-figures"></div></div>
+    <div id="page-cosplay" class="page"><h2 style="text-align:center; padding:30px; color:#000; background:#fff; margin:0;">COSPLAY GEAR</h2><div class="product-grid" id="grid-cosplay"></div></div>
+
+    <div id="page-checkout" class="page" style="background:#f1f1f1; padding: 40px 0;">
+        <div class="checkout-layout">
+            <div class="checkout-card">
+                <h3>Delivery Address</h3>
+                <input type="text" id="c-name" class="input-box" placeholder="Full Name">
+                <input type="text" id="c-phone" class="input-box" placeholder="Phone Number">
+                <input type="text" id="c-prov" class="input-box" placeholder="Province">
+                <input type="text" id="c-city" class="input-box" placeholder="City">
+                <input type="text" id="c-area" class="input-box" placeholder="Area">
+                <input type="text" id="c-addr" class="input-box" placeholder="House / Street Address">
+            </div>
+            <div class="checkout-card">
+                <h3>Order Summary</h3>
+                <div id="cart-list" style="margin-bottom:20px; font-size:14px;"></div>
+                <hr>
+                <div style="display:flex; justify-content:space-between; margin:10px 0;"><span>Subtotal</span><span id="sub-val">Rs. 0</span></div>
+                <div style="display:flex; justify-content:space-between; margin:10px 0;"><span>Delivery Charges</span><span>Rs. 200</span></div>
+                <div style="display:flex; justify-content:space-between; font-size:20px; font-weight:900;"><span>Total</span><span id="total-val">Rs. 200</span></div>
+                <button id="submit-btn" class="btn-buy" style="width:100%; margin-top:20px; padding:18px;" onclick="finishOrder()">PLACE ORDER (CASH ON DELIVERY)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-screen">
+        <h1 style="color:var(--accent); font-size: 3rem;">ORDER PLACED! 🎉</h1>
+        <p>Thank you for shopping with Pokecraft.pk</p>
+        <p>Your order is being processed. We will contact you soon!</p>
+        <button class="shop-btn" onclick="location.reload()">BACK TO HOME</button>
+    </div>
+
+    <footer>
+        <h2>POKECRAFT.PK</h2>
+        <p>Contact: 03272427186 | Founder: Zaid</p>
+    </footer>
+
+    <script>
+        const products = {
+            boosters: [
+                { name: "One Piece Card Game: Two Legends OP-08 Booster Pack (English Version)", price: 3499, stock: false, img: "https://www.goodgames.com.au/cdn/shop/files/OP-08Pack_4e7911ea-a881-44fb-a50c-38d33d2fc525.png?v=1726611790" },
+                { name: "Pokemon TCG - Night Wanderer SV6A Korean Booster Pack", price: 1899, stock: false, img: "https://www.japan2uk.com/cdn/shop/files/Pokemon_Night_Wanderer_sv6a_Korean_Booster_Pack_1200x1200_crop_center.png?v=1741710362" },
+                { name: "Kayou Official – Naruto Booster Pack (Tier 2 Wave 1) - Original Naruto TCG", price: 1699, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/N_-_2.jpg?v=1762079647&width=1946" },
+                { name: "Pokémon 151 Booster Pack – Japanese Version (SV2a) - Limited Packs", price: 6099, stock: false, img: "https://cardbot.com.au/cdn/shop/files/pack-image-151_4dea49ee-2abe-46cc-a831-c75ae701dc56.jpg?v=1686923729" },
+                { name: "Jujutsu Kaisen Booster Pack – Official Anime Trading Cards | Collectible TCG Pack Featuring Gojo, Yuji & More", price: 900, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/IMG_1222.jpg?v=1750765796&width=533" },
+                { name: "Pokémon TCG: Mask of Change Booster Pack (Japanese Version)", price: 2499, stock: false, img: "https://www.pokebox.com.au/cdn/shop/files/mask-of-change-sv6-booster-pack-japanese-pokemon-tcg-5465932.webp?v=1764904361" },
+                { name: "Demon Slayer Build Divide TCG Booster Pack Vol. 2 | Official Japanese", price: 1899, stock: false, img: "https://game-academia.myshopify.com/cdn/shop/products/build-divide-tcg-kimetsu-no-yaiba-demon-slayer-tie-up-booster-box_1024x1024.png?v=1660583883" },
+                { name: "Dragon Ball Super Card Game: Fusion World FB02 Booster Pack – Blazing Aura (English Version)", price: 2599, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/DBZ-1.jpg?v=1761993857&width=533" },
+                { name: "Kayou Official Naruto Shippuden - Tier 3 Wave 1 Original & Official Booster Pack", price: 1499, stock: false, img: "https://topcollectibles.com/cdn/shop/files/kayou-naruto-5-card-booster-pack-tier-3-wave-1collectible-cardskayou-299828.jpg?v=1729394540" },
+                { name: "Pokémon – Scarlet EX (Korean Edition) Booster Pack", price: 2099, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/POKE-12.jpg?v=1762078877&width=533" },
+                { name: "Pokémon Trick or Trade Booster Pack (2023 Edition, English Version)", price: 1199, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/POKE-11.jpg?v=1761998891&width=1920" },
+                { name: "Pokemon diy booster pack(fake cards)", price: 149, stock: true, img: "https://i.postimg.cc/TwZtnsjL/Whats-App-Image-2026-04-18-at-9-13-18-AM.jpg" },
+                { name: "Solo Leveling Booster Pack – Sung Jinwoo Edition (Chinese Version)", price: 699, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/F56455C8-1058-4493-AAA9-BFEA761A83AF.jpg?v=1754765063&width=533" },
+                { name: "Attack on Titan Anime Booster Pack – Eren & Titan Series (JP Import)", price: 699, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/E5876610-0FC7-479A-AF2D-FA44270CFB33.jpg?v=1754764775&width=533" },
+                { name: "Haikyu!! Booster Pack – Hinata & Kageyama Karasuno (JP Import)", price: 699, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/25AB228B-045A-4B9D-8ABC-485533349B3D.jpg?v=1754764059&width=533" },
+                { name: "Surging Sparks Booster SV8 Super Electric Korean Pokemon Pack", price: 2499, stock: false, img: "https://tcgplayer-cdn.tcgplayer.com/product/565604_in_1000x1000.jpg" },
+                { name: "Pokémon Mega – MZ01: Nihil Zero (NZ) Japanese Booster Pack", price: 3199, stock: false, img: "https://tcgstore.se/cdn/shop/files/pokemon-mega-nihil-zero-booster-pack-japansk.jpg?v=1767870822" },
+                { name: "Pokémon – The Glory of Team Rocket (Korean Edition) Booster Pack", price: 2199, stock: false, img: "https://media.zid.store/thumbs/91983ecc-f242-49bd-a9a7-57dfb8e3e7a0/fc9cb487-d6f5-4966-a375-87ebdc80ea71-thumbnail-1000x1000.png" },
+                { name: "Pokémon Violet ex SV1V (Korean Edition) Booster Pack", price: 1999, stock: false, img: "https://card-binder.com/cdn/shop/files/Pokemon-Korean-Violet-Booster-Pack.webp?v=1754299951" },
+                { name: "Kayou Official Naruto Shippuden - Tier 2.5 Wave 1 - Official And Original Booster Pack", price: 1299, stock: false, img: "https://aquitaz.se/cdn/shop/files/Untitleddesign_8_5bce1cc1-8d0c-4915-897f-5cfdd1e9580d.png?v=1741068076" },
+                { name: "Pokémon Mega Evolution: Mega Brave (Korean Edition) Booster Pack", price: 2099, stock: false, img: "https://aquitaz.se/cdn/shop/files/Pics_-_2025-06-22T162129.331.png?v=1750581913&width=1000" },
+                { name: "Pokémon – Heat Wave Arena (Korean Edition) Booster Pack", price: 2399, stock: false, img: "https://shop.orbsportscards.com/cdn/shop/files/image-20-1.png?v=1762270115" },
+                { name: "Pokemon TCG - Journey Together Booster Pack (Korean)", price: 2099, stock: false, img: "https://www.bremnertcg.co.uk/cdn/shop/files/3_e71baaec-e54b-4fd1-a3c1-bf5f03af7ee4.png?v=1736440489&width=1000" },
+                { name: "Pokemon - Mega Evolution - Mega Symphonia - Korean Booster Pack", price: 2099, stock: false, img: "https://tcgstore.se/cdn/shop/files/pokemon-mega-symphonia-booster-pack-japansk.jpg?v=1753177912" },
+                { name: "Demon Slayer Booster Pack – Giyu Tomioka Water Hashira Edition (JP Import)", price: 699, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/EEAC1081-DDD0-459A-8E05-563703B7E900.jpg?v=1754764659" },
+                { name: "Pokemon TCG: Scarlet & Violet Scarlet ex sv1s Booster Pack (Japanese)", price: 2199, stock: false, img: "https://cardbot.com.au/cdn/shop/files/shopping_1000x_e91b16ec-4178-4257-bae6-d96173d6e230.jpg?v=1698382456" },
+                { name: "Dragon Ball Z Booster Pack – Classic Anime Trading Cards | Goku Super Saiyan Edition", price: 699, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/IMG_7352.jpg?v=1751134153&width=1100" }
+            ],
+            figures: [
+                { name: "One Piece Luffy Pirate King Red Jacket Action Figure – 17 Cm ( With Box )", price: 5199, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/IMG_8025.jpg?v=1755433818&width=600" },
+                { name: "Luffy Gear Action LED Figure Lamp – One Piece Collector’s Edition ( 24 CM )", price: 6599, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/figurine_luffy_gear_5_moon.png?v=1754997680&width=1100" },
+                { name: "Roronoa Zoro (Wano) – Three Sword Style Funko Pop Figure", price: 4599, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/12_e385e1ae-e9d1-4545-8f0d-7e6e7085fc83.jpg?v=1772403981&width=1100" },
+                { name: "Tanjiro Kamado– 16cm Flame Breathing Pose Figurine", price: 4500, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/40_643246ea-3720-4d2e-8149-175370985bbe.jpg?v=1772832800&width=1100" },
+                { name: "Nezuko Kamado – Funko Pop! Animation Vinyl Figure", price: 4299, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/22_84e048a7-013c-4a9f-8cd5-640fb04cd606.jpg?v=1772830751&width=1100" },
+                { name: "Denji – Chainsaw Man Action Figure (18cm)", price: 3999, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/25_a08ec7de-1c76-4f7b-9f0a-cce8646aa701.jpg?v=1772831329&width=1100" },
+                { name: "Son Goku – 44CM Super Saiyan Goku Namek PVC Action Figure", price: 15999, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/38_2a788939-79ae-46cd-9151-56150a1ffbf5.jpg?v=1772832358&width=1100" },
+                { name: "Naruto: Shippuden – Itachi Uchiha with Crows Pop! Vinyl Figure", price: 4599, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/13_7548bd0d-3104-49c3-8196-75d0c4279de1.jpg?v=1772404118&width=600" }
+            ],
+            cosplay: [
+                { name: "One Piece Roronoa Zoro RGB LED Light Box Frame - Premium Light Frame", price: 6000, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/8_1f7da763-499c-4785-a2c1-d1208c41847f.jpg?v=1768387761&width=1000" },
+                { name: "Demon Slayer Tanjiro Kamado RGB LED Light Box Frame – Premium Anime Light Frame with Remote", price: 6000, stock: false, img: "https://www.animecraftofficial.com/cdn/shop/files/1_86385401-c64b-4a35-8ed9-58e6db067eb2.jpg?v=1768385482&width=1000" }
+            ]
+        };
+
+        let cart = [];
+
+        function navTo(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function populate() {
+            Object.keys(products).forEach(cat => {
+                const grid = document.getElementById('grid-' + cat);
+                grid.innerHTML = products[cat].map(p => `
+                    <div class="p-card">
+                        <div class="p-tag ${!p.stock ? 'out' : ''}">${p.stock ? 'IN STOCK' : 'OUT OF STOCK'}</div>
+                        <div>
+                            <div class="p-img-box">
+                                <img src="${p.img}" onerror="this.src='https://via.placeholder.com/200?text=No+Image'">
+                            </div>
+                            <div style="font-weight:bold; min-height:60px; margin:10px 0; font-size: 14px; line-height: 1.4;">${p.name}</div>
+                            <div class="p-price">Rs. ${p.price}</div>
+                        </div>
+                        <div class="btn-stack">
+                            ${p.stock ? `
+                                <button class="btn-atc" onclick="addToCart('${p.name}', ${p.price})">ADD TO BAG</button>
+                                <button class="btn-buy" onclick="buyNow('${p.name}', ${p.price})">BUY IT NOW</button>
+                            ` : `<button style="padding:12px; border:none; background:#eee; color:#aaa; cursor:not-allowed; border-radius:5px;">SOLD OUT</button>`}
+                        </div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateUI();
+            alert("Added to cart!");
+        }
+
+        function buyNow(name, price) {
+            cart = [{name, price}];
+            updateUI();
+            navTo('checkout');
+        }
+
+        function updateUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const sub = cart.reduce((s, i) => s + i.price, 0);
+            document.getElementById('sub-val').innerText = "Rs. " + sub;
+            document.getElementById('total-val').innerText = "Rs. " + (sub + 200);
+            document.getElementById('cart-list').innerHTML = cart.map(i => `<p>${i.name} - Rs.${i.price}</p>`).join('');
+        }
+
+        async function finishOrder() {
+            const name = document.getElementById('c-name').value;
+            const phone = document.getElementById('c-phone').value;
+            const prov = document.getElementById('c-prov').value;
+            const city = document.getElementById('c-city').value;
+            const area = document.getElementById('c-area').value;
+            const addr = document.getElementById('c-addr').value;
+
+            if(!name || !phone || !city || cart.length === 0) {
+                return alert("Please fill your contact details and add items to cart!");
+            }
+
+            // Prepare order summary text
+            const orderList = cart.map(i => i.name + " (Rs." + i.price + ")").join("\n");
+            const total = document.getElementById('total-val').innerText;
+            const fullAddress = `${addr}, ${area}, ${city}, ${prov}`;
+
+            // Fill the hidden form
+            document.getElementById('form-name').value = name;
+            document.getElementById('form-phone').value = phone;
+            document.getElementById('form-address').value = fullAddress;
+            document.getElementById('form-items').value = orderList;
+            document.getElementById('form-total').value = total;
+
+            // Submit using AJAX so the user stays on your page
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.innerText = "Sanding Order...";
+            submitBtn.disabled = true;
+
+            const form = document.getElementById('formspree-form');
+            const data = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: data,
+                headers: { 'Accept': 'application/json' }
+            }).then(response => {
+                if (response.ok) {
+                    document.getElementById('success-screen').style.display = 'flex';
+                } else {
+                    alert("Oops! There was a problem submitting your order. Please contact us on WhatsApp.");
+                    submitBtn.innerText = "PLACE ORDER (CASH ON DELIVERY)";
+                    submitBtn.disabled = false;
+                }
+            }).catch(error => {
+                alert("Network error. Please try again or use WhatsApp.");
+                submitBtn.innerText = "PLACE ORDER (CASH ON DELIVERY)";
+                submitBtn.disabled = false;
+            });
+        }
+
+        function showReviews() {
+            alert("Customer Reviews:\n\n1. Zaid: 'Best quality figures in Karachi!' ⭐⭐⭐⭐⭐\n2. Ali: 'Boosters arrived safe and original.' ⭐⭐⭐⭐⭐\n3. Sara: 'Fast delivery, highly recommend Pokecraft!' ⭐⭐⭐⭐");
+        }
+
+        populate();
+    </script>
+</body>
+</html>
